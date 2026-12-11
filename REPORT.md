@@ -22,7 +22,7 @@ Repository: [github.com/fujiayuFrank/netml](https://github.com/fujiayuFrank/netm
 
 We also found a fifth bug, Isolation Forest ranking anomalies backwards (AUC 0.405 on the Assignment 3 demo, worse than chance, instead of 0.595). It has since been fixed upstream ([noise-lab/netml#40](https://github.com/noise-lab/netml/pull/40)), so it is not part of our changes; we keep its test as a regression check, skipped by default and run with its own command, which passes against upstream `master` (see [Fix 5](#fix-5--isolation-forest-ranked-anomalies-backwards-fixed-upstream)).
 
-Of the 47 tests we wrote for the four fixes, 37 fail on the original code and pass on ours; the other 10 pass on both, on purpose (they guard behavior that was already correct). The 3 tests of the upstream Isolation Forest fix are a separate regression check (`python -m tests.bug_fix_tests --isolation-forest`), and pass on both. Everything reproduces with:
+Of the 47 tests we wrote for the four fixes, 37 fail on the original code and pass on ours; the other 10 pass on both, on purpose: 9 guard behavior that was already correct, and 1 checks that the test data really triggers the bug. The 3 tests of the upstream Isolation Forest fix are a separate regression check (`python -m tests.bug_fix_tests --isolation-forest`), and pass on both. Everything reproduces with:
 
 ```
 python -m tests.bug_fix_tests.compare_before_after
@@ -351,7 +351,7 @@ The two cases that did not change are the controls (`http.pcap` for fix 1, `time
 
 A few design choices turned out to matter as much as the fixes:
 
-- **Regression guards.** 9 of the tests pass on both versions by design: they check behavior that was already correct and must stay so. For example, "a flow with no long gaps stays whole" protects against the obvious-but-wrong fix for bug 2 (always appending the last subflow could duplicate an unsplit flow).
+- **Regression guards.** 9 of the tests pass on both versions by design: they check behavior that was already correct and must stay so (the tenth test that passes on both checks the test data itself, e.g. that the truncated capture really is truncated). For example, "a flow with no long gaps stays whole" protects against the obvious-but-wrong fix for bug 2 (always appending the last subflow could duplicate an unsplit flow).
 - **Independent references.** A test should always find the correct answer from external reference (e.g., from the pcap file directly) instead of comparing to the code's own output. Otherwise, the test is just comparing if the result is the same as last time instead of if the result is correct.
 - **Tests must never hang.** Our first run froze for 40 minutes: comparing two 141,471-element lists with `assertEqual` makes unittest compute a full diff when they differ. Now long sequences are compared by counting mismatches, and every test has a time limit (60 s synthetic, 15 min real), so a slow test fails instead of hanging.
 - **Fast feedback.** `--synthetic-only` runs the synthetic tests in about a second, so the fix logic can be checked on every edit; the real captures are for the final check.
