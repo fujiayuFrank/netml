@@ -332,7 +332,7 @@ A fifth bug found in this project, the inverted Isolation Forest scores, has sin
 
 ### Running the tests
 
-Run the tests in an environment with netml's dependencies installed (`pip install --editable .[cli]`; here the `netml-dev` conda environment). In an unrelated environment they can fail, or crash: e.g. the pandas of a base Python 3.14 installation crashes (segmentation fault) while parsing a pcap.
+Run the tests in an environment with the tested dependency versions installed (Python 3.11, `pip install --editable .[cli] --constraint constraints.txt`). `constraints.txt` pins the exact versions, because `setup.py` sets only lower bounds. With newer releases the tests can fail: under pandas 3.x, three `pcap2pandas()` tests fail (`None` vs. `NaN`). In an unrelated environment they can even crash: e.g. the pandas of a base Python 3.14 installation crashes (segmentation fault) while parsing a pcap.
 
     python -m unittest                                 # all tests (what tox runs)
     python -m tests.bug_fix_tests                      # only the tests of fixes 1-4 (about 2 minutes)

@@ -3,6 +3,8 @@
 **Jiayu Fu and Jimmy Li** · CMSC 25422 *Machine Learning for Computer Systems*, University of Chicago · Fall 2026
 Repository: [github.com/fujiayuFrank/netml](https://github.com/fujiayuFrank/netml) (`master` branch)
 
+**Contributions.** Jiayu Fu made bug fixes 1, 2 and 3 (packet sizes, flow splitting, IPv6); Jimmy Li made bug fix 4 (`pcap2pandas()`).
+
 ---
 
 ## Summary
@@ -294,7 +296,7 @@ The two add up to exactly 1, the signature of scores pointing the wrong way. A t
 | numpy | 2.0.2 |
 | pandas | 2.2.3 |
 | pyod | 2.0.7 |
-| scikit-learn | 1.5.2 |
+| scikit-learn | 1.6.1 |
 | netaddr | 1.3.0 |
 | argcmdr, argparse-formatter, PyYAML, terminaltables (CLI) | 0.13.1, 1.4, 6.0.1, 3.1.10 |
 
@@ -305,8 +307,10 @@ git clone https://github.com/fujiayuFrank/netml.git
 cd netml
 conda create -n netml-dev python=3.11
 conda activate netml-dev
-pip install --editable .[cli]
+pip install --editable .[cli] --constraint constraints.txt
 ```
+
+`constraints.txt` pins every package to the exact version listed above, so pip doesn't install newer releases. This matters because `setup.py` sets only lower bounds: with pandas 3.x, for example, three `pcap2pandas()` tests fail (`None` vs. `NaN`). We checked the pins in a fresh environment built from this file, where all 81 tests pass and the before/after comparison matches [compare_result.md](tests/bug_fix_tests/compare_result.md). The results were first produced with scikit-learn 1.5.2, which upstream's `setup.py` (`>= 1.6.1`) no longer accepts. Under 1.6.1 they are identical.
 
 NetML supports Python 3.9–3.12. Use an environment like this one: in an unrelated environment, e.g. a base Python 3.14 installation, pandas 2.2 crashes (segmentation fault) while parsing a pcap; the comparison script detects this and says so.
 
